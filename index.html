@@ -9743,5 +9743,111 @@ DR.set=function(data){const p=_set.apply(this,arguments);Promise.resolve(p).then
 DR.update=function(data){const p=_upd.apply(this,arguments);Promise.resolve(p).then(()=>ping(this,'update',data)).catch(()=>{});return p;};
 })();
 </script>
- </body>
+<!-- ===== LIVE CUSTOMER SUPPORT (Messenger + WhatsApp + Tawk.to) =====
+     ফাইলের একদম শেষের </body> এর ঠিক আগে পেস্ট করুন। -->
+<style>
+  #csFab{position:fixed;right:14px;bottom:20px;z-index:44;width:54px;height:54px;border-radius:9999px;border:0;background:#047857;color:#fff;font-size:22px;cursor:pointer;box-shadow:0 8px 20px rgba(4,120,87,.45)}
+  #csBox{position:fixed;right:14px;bottom:84px;z-index:44;width:min(calc(100vw - 28px),320px);background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 18px 44px rgba(2,6,23,.22);overflow:hidden;display:none}
+  #csBox.open{display:block}
+  #csBox header{background:#047857;color:#fff;padding:14px 16px}
+  #csBox header b{display:block;font-size:15px}
+  #csBox header small{font-size:12px;color:#d1fae5}
+  .cs-item{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border:0;border-bottom:1px solid #f1f5f9;background:#fff;text-align:left;cursor:pointer;font-family:inherit;color:#0f172a;text-decoration:none}
+  .cs-item:hover,.cs-item:focus-visible{background:#f0fdf4}
+  .cs-item i{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0}
+  .cs-item b{display:block;font-size:13.5px}
+  .cs-item small{display:block;font-size:11px;color:#64748b}
+  .ux-top{bottom:86px!important}
+  @media(max-width:639px){
+    #csFab{bottom:calc(5.75rem + env(safe-area-inset-bottom,0px))}
+    #csBox{bottom:calc(9.75rem + env(safe-area-inset-bottom,0px))}
+    .ux-top{bottom:calc(9.75rem + env(safe-area-inset-bottom,0px))!important}
+  }
+</style>
+<script>
+(function(){
+'use strict';
+/* ========= শুধু এই ৩টি ঘর পূরণ করুন ========= */
+const CFG={
+  messenger:'toletgopalgonj',   // ফেসবুক পেজের username, যেমন: 'toletgopalganj'
+  whatsapp:'8801617478869',    // যেমন: '8801XXXXXXXXX' (ফাঁকা রাখলে ফুটারের নম্বর নেবে)
+  tawk:'https://embed.tawk.to/6b1bed26ed2a8c43ef16ea09/1k9ihcoie'         // tawk.to এর Direct Chat Link, যেমন: 'https://tawk.to/chat/xxxx/yyyy'
+};
+/* ============================================= */
+
+const $=id=>document.getElementById(id);
+const say=m=>(window.uxToast?window.uxToast(m,'info',3500):alert(m));
+const settings=()=>(typeof adSettings!=='undefined'&&adSettings)||{};
+
+function waNumber(){
+  let n=String(CFG.whatsapp||settings().footerWa||'').replace(/\D/g,'');
+  if(n.length===11&&n[0]==='0')n='88'+n;
+  return n&&n!=='8801700000000'?n:'';          // ডেমো নম্বর দেখাবে না
+}
+function msgrName(){
+  if(CFG.messenger)return CFG.messenger.trim();
+  const m=/facebook\.com\/(?:profile\.php\?id=(\d+)|([\w.]+))\/?(?:\?|$)/i.exec(settings().footerFb||'');
+  return m?(m[1]||m[2]):'';                    // না থাকলে ফুটারের ফেসবুক লিংক থেকে
+}
+
+/* ---------- tawk.to ---------- */
+const tm=/(?:chat|embed\.tawk\.to)\/(\w+)\/(\w+)/.exec(CFG.tawk)||/^(\w+)\/(\w+)$/.exec(CFG.tawk);
+let ready=false,failed=false,wanted=false;
+const fab=document.createElement('button');
+function openTawk(){window.Tawk_API.showWidget();window.Tawk_API.maximize();fab.style.display='none';}
+function hideTawk(){window.Tawk_API.hideWidget();fab.style.display='';}
+if(tm){
+  const T=window.Tawk_API=window.Tawk_API||{};
+  window.Tawk_LoadStart=new Date();
+  if(typeof currentUser!=='undefined'&&currentUser)T.visitor={name:currentUser.name+' ('+currentUser.phone+')'};
+  T.customStyle={visibility:{mobile:{position:'br',xOffset:12,yOffset:90},desktop:{position:'br',xOffset:20,yOffset:20}}};
+  T.onLoad=()=>{ready=true;if(wanted)openTawk();else T.hideWidget();};
+  T.onChatMinimized=hideTawk;
+  T.onChatMessageAgent=()=>{T.showWidget();fab.style.display='none';};   // উত্তর এলে চ্যাট বাটন দেখাবে
+  const s=document.createElement('script');
+  s.async=true;s.src='https://embed.tawk.to/'+tm[1]+'/'+tm[2];
+  s.charset='UTF-8';s.setAttribute('crossorigin','*');
+  s.onerror=()=>{failed=true;};
+  document.body.appendChild(s);
+}
+
+/* ---------- বাটন ও মেনু ---------- */
+fab.id='csFab';fab.type='button';
+fab.setAttribute('aria-label','কাস্টমার সাপোর্ট');fab.setAttribute('aria-expanded','false');
+fab.innerHTML='<i class="fa-solid fa-headset"></i>';
+const box=document.createElement('div');
+box.id='csBox';box.setAttribute('role','dialog');box.setAttribute('aria-label','কাস্টমার সাপোর্ট');
+document.body.append(box,fab);
+
+const inner=(icon,color,title,sub)=>'<i class="'+icon+'" style="background:'+color+'"></i><span><b>'+title+'</b><small>'+sub+'</small></span>';
+function render(){
+  const wa=waNumber(),ms=msgrName();
+  let h='<header><b>কাস্টমার সাপোর্ট</b><small>কীভাবে কথা বলতে চান?</small></header>';
+  if(tm)h+='<button type="button" class="cs-item" data-live>'+inner('fa-solid fa-comments','#059669','লাইভ চ্যাট','ওয়েবসাইটেই সরাসরি কথা বলুন')+'</button>';
+  if(ms)h+='<a class="cs-item" target="_blank" rel="noopener noreferrer" href="https://m.me/'+encodeURIComponent(ms)+'">'+inner('fa-brands fa-facebook-messenger','#0866ff','Messenger','ফেসবুকে মেসেজ দিন')+'</a>';
+  if(wa)h+='<a class="cs-item" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+wa+'?text='+encodeURIComponent('আসসালামু আলাইকুম, টু-লেট গোপালগঞ্জ নিয়ে সাহায্য দরকার।')+'">'+inner('fa-brands fa-whatsapp','#1faf54','WhatsApp','হোয়াটসঅ্যাপে মেসেজ দিন')+'</a>';
+  if(!tm&&!ms&&!wa)h+='<p style="padding:16px;font-size:12px;color:#64748b">এখনো কোনো চ্যাট মাধ্যম যুক্ত করা হয়নি।</p>';
+  box.innerHTML=h;
+}
+function toggle(open){
+  if(open)render();
+  box.classList.toggle('open',open);
+  fab.setAttribute('aria-expanded',String(open));
+  fab.firstChild.className='fa-solid '+(open?'fa-xmark':'fa-headset');
+}
+fab.onclick=()=>toggle(!box.classList.contains('open'));
+box.addEventListener('click',e=>{
+  if(!e.target.closest('.cs-item'))return;
+  const live=e.target.closest('[data-live]');
+  toggle(false);
+  if(!live)return;
+  if(ready)openTawk();
+  else if(failed)say('লাইভ চ্যাট লোড হয়নি। AdBlock বন্ধ করে বা ইন্টারনেট দেখে আবার চেষ্টা করুন।');
+  else{wanted=true;say('লাইভ চ্যাট খুলছে, একটু অপেক্ষা করুন…');}
+});
+document.addEventListener('click',e=>{if(!box.contains(e.target)&&!fab.contains(e.target))toggle(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false);});
+})();
+</script>
+</body>
 </html>
